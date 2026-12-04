@@ -1918,5 +1918,69 @@ const _eh20=endHouse;endHouse=function(){mlSoft(0);_eh20()};
 const _pzg20=pzGo;pzGo=function(){mlSoft(0);_pzg20()};
 mlUpd=function(){const b=document.querySelector('.mlb'),on=mlOn()||!!ML.soft;if(b&&b.classList.contains('on')!==on){b.classList.toggle('on',on);b.title=on?'ปลดล็อกเมาส์ (L)':'ล็อกเมาส์ไว้ในเกม (L)';b.setAttribute('aria-pressed',on?'true':'false')}};
 
+
+/* ===== v21: หน้าเมนูแบบภาพยนตร์ — กล้องเปลี่ยนมุมไปเรื่อยๆ + คำบรรยาย + แผงเมนูใหม่ ===== */
+(()=>{const s=document.createElement('style');s.textContent=`
+.mfd{position:absolute;inset:0;z-index:1;background:#05080c;opacity:0;pointer-events:none;transition:opacity .55s ease}
+.mfd.on{opacity:1}
+.mcine{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,12,.55) 0,rgba(5,8,12,0) 14%,rgba(5,8,12,0) 80%,rgba(5,8,12,.6) 100%)}
+.mcap{position:absolute;right:4%;bottom:9%;z-index:3;pointer-events:none;text-align:right;color:#f3ead8;max-width:min(46vw,520px);font-family:Mali,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.85),0 0 2px #000;transition:opacity .6s ease,transform .6s ease}
+.mcap small{display:block;font:500 clamp(10px,1.1vw,13px) Mitr,sans-serif;letter-spacing:2px;color:#9fd0ee;margin-bottom:4px}
+.mcap b{display:block;font:500 clamp(15px,2.1vw,26px)/1.35 Mitr,sans-serif}
+.mcap.out{opacity:0;transform:translateY(8px)}
+.mdots{position:absolute;right:4%;bottom:4.2%;z-index:3;display:flex;gap:7px}
+.mdots i{width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden;cursor:pointer;pointer-events:auto;position:relative}
+.mdots i b{position:absolute;inset:0;width:0;background:#f2622a}
+.mdots i.done b{width:100%;background:rgba(255,255,255,.75)}
+.mcred{position:absolute;left:5%;bottom:3.4%;z-index:3;pointer-events:none;color:rgba(243,234,216,.62);font:clamp(10px,1vw,12px) Mitr,sans-serif;letter-spacing:.5px}
+.hw:not(.mcin) .mcap,.hw:not(.mcin) .mdots,.hw:not(.mcin) .mcred,.hw:not(.mcin) .mcine,.hw.warping .mcap,.hw.warping .mdots,.hw.warping .mcred{display:none}
+.hw .menu{background:linear-gradient(90deg,rgba(6,10,15,.78) 0,rgba(6,10,15,.45) 30%,rgba(6,10,15,0) 58%)}
+.hw .menu .mt{font-size:clamp(34px,6.4vw,78px);letter-spacing:.5px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.hw .menu .mt span{background:linear-gradient(180deg,#d6efff 0 40%,#6dbbe8 40% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none;animation:mwv 4s ease-in-out infinite;background-size:100% 220%}
+@keyframes mwv{0%,100%{background-position:0 0}50%{background-position:0 14%}}
+.hw .menu .ms{font-family:Mali,sans-serif;opacity:.92;margin:6px 0 18px;padding-left:12px;border-left:3px solid #f2622a}
+.hw .menu button.mb{width:min(250px,62%);text-align:left;padding:9px 16px;margin:4px 0;border-radius:10px;border:1.5px solid rgba(243,234,216,.35);background:rgba(14,20,28,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#f3ead8;font-size:clamp(13px,1.55vw,17px);transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}
+.hw .menu button.mb:hover,.hw .menu button.mb:focus-visible{transform:translateX(6px);background:rgba(28,40,54,.82);border-color:#f3ead8;box-shadow:-4px 0 0 #f2622a}
+.hw .menu button.mb[onclick="go()"]{background:#f2622a;border-color:#f2622a;color:#fff;font-weight:600;box-shadow:0 6px 18px rgba(242,98,42,.35)}
+.hw .menu button.mb[onclick="go()"]:hover{background:#ff7a45;box-shadow:0 8px 22px rgba(242,98,42,.5),-4px 0 0 #fff}
+.hw .menu .dsc{max-width:250px;opacity:.75;margin:0 0 6px 4px}
+@media (max-height:480px){.hw .menu button.mb{padding:5px 12px;margin:2px 0}.hw .menu .ms{margin:2px 0 8px}.mcap{bottom:12%}.mcap b{font-size:clamp(13px,1.8vw,18px)}}
+@media (orientation:portrait) and (max-width:700px){.mcap{left:6%;right:6%;max-width:none;text-align:center;bottom:9%}.mdots{right:50%;transform:translateX(50%)}.mcred{display:none}.hw .menu{background:linear-gradient(180deg,rgba(6,10,15,.7),rgba(6,10,15,.2) 70%)}}
+@media (prefers-reduced-motion:reduce){.hw .menu .mt span{animation:none}.mfd{transition:none}}`;document.head.appendChild(s)})();
+
+/* มุมกล้อง: [ตำแหน่งเริ่ม, ตำแหน่งจบ, จุดมอง, หัวข้อ, คำบรรยาย, fov] */
+const MSH=(()=>{const FZ=9.4*KH,V=(x,y,z)=>new THREE.Vector3(x,y,z);return[
+ [V(-6,5.6,55),V(-1,5.4,51),V(-3,4.2,12),'ตุลาคม 2554','ฝนตกหนักมาหลายวัน... ไม่มีทีท่าว่าจะหยุด',42],
+ [V(34,0.9,40),V(24,1.0,37),V(-2,2.4,FZ),'ระดับน้ำ','น้ำเริ่มเอ่อเข้าซอย สูงขึ้นทุกนาที',50],
+ [V(-50,3.2,27),V(-42,3.6,25),V(0,3.2,17),'ซอยบ้านเรา','เพื่อนบ้านเริ่มขนของขึ้นที่สูง สายไฟยังมีไฟอยู่',46],
+ [V(14,27,50),V(-8,25,46),V(0,0,12),'กรุงเทพฯ','มวลน้ำจากทางเหนือกำลังไหลเข้าเมือง',40],
+ [V(25,2.7,25),V(20.5,2.4,21.5),V(15.4,1.9,FZ),'หน้าประตู','กระสอบทรายกั้นน้ำได้อีกไม่นาน...',44],
+ [V(32,12,30),V(26,13.5,33),V(0,6.5,4),'หลังคาสีแดง','ถ้าน้ำท่วมมิดบ้าน... ที่นั่นจะเป็นที่สุดท้ายที่ปลอดภัย',44]]})();
+const MS={i:0,t0:0,fading:0,w0:null,l0:null,cur:null,curL:null,DUR:7600};
+function msUI(){const h=document.querySelector('.hw');if(!h||h.querySelector('.mfd'))return;const mn=h.querySelector('.menu');
+ const f=document.createElement('div');f.className='mfd';const c=document.createElement('div');c.className='mcine';h.insertBefore(c,mn);h.insertBefore(f,mn);
+ const cap=document.createElement('div');cap.className='mcap';h.appendChild(cap);
+ const d=document.createElement('div');d.className='mdots';d.innerHTML=MSH.map((_,i)=>`<i data-i='${i}' title='มุมที่ ${i+1}'><b></b></i>`).join('');h.appendChild(d);
+ d.addEventListener('click',e=>{const i=e.target.closest('i');if(i)msGo(+i.dataset.i)});
+ const cr=document.createElement('div');cr.className='mcred';cr.textContent='พัฒนาโดย นายไชยภัทร บำเพ็ญผล';h.appendChild(cr);msCap()}
+function msCap(){const c=document.querySelector('.mcap');if(!c)return;const s=MSH[MS.i];c.classList.add('out');setTimeout(()=>{c.innerHTML=`<small>${s[3]}</small><b>${s[4]}</b>`;c.classList.remove('out')},MS.t0?380:0);
+ document.querySelectorAll('.mdots i').forEach((e,j)=>{e.classList.toggle('done',j<MS.i);e.querySelector('b').style.width=j<MS.i?'100%':'0'})}
+function msGo(i){if(MS.fading||!G||!G.menu||G._warp)return;const f=document.querySelector('.mfd');MS.fading=1;if(f)f.classList.add('on');
+ setTimeout(()=>{MS.i=((i%MSH.length)+MSH.length)%MSH.length;MS.t0=performance.now();msCap();setTimeout(()=>{if(f)f.classList.remove('on');MS.fading=0},90)},560)}
+const _cu21=camUpd;camUpd=function(){_cu21();const t=TH;if(!G||!G.menu||!t||!t.cam)return;const now=performance.now();
+ if(!MS.t0){MS.t0=now;msUI()}
+ if(G._warp){if(!MS.w0){MS.w0=t.cam.position.clone().copy(MS.cur||t.cam.position);MS.l0=(MS.curL||new THREE.Vector3(-3,4.2,12)).clone()}
+  const k=Math.min(1,(now-G._warp)/720),e=k*k*(3-2*k),FZ=9.4*KH,p=MS.w0.clone().lerp(new THREE.Vector3(15.37,1.8,FZ+2.2),e),l=MS.l0.clone().lerp(new THREE.Vector3(15.37,1.6,FZ),e);
+  t.cam.fov=MSH[MS.i][5]+(42-MSH[MS.i][5])*e;t.cam.position.copy(p);t.cam.lookAt(l);t.cam.updateProjectionMatrix();return}
+ MS.w0=null;const s=MSH[MS.i],k=Math.min(1,(now-MS.t0)/(MS.DUR+600)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ const p=s[0].clone().lerp(s[1],e),wl=(G._wl||MW_BASE)+.75;if(p.y<wl)p.y=wl;
+ const T=now/1000;p.x+=Math.sin(T*.5)*.06;p.y+=Math.sin(T*.37)*.05;
+ t.cam.fov=s[5];t.cam.position.copy(p);t.cam.lookAt(s[2]);t.cam.updateProjectionMatrix();MS.cur=p.clone();MS.curL=s[2];
+ const b=document.querySelectorAll('.mdots i b')[MS.i];if(b)b.style.width=Math.min(100,(now-MS.t0)/MS.DUR*100)+'%';
+ if(now-MS.t0>MS.DUR)msGo(MS.i+1)};
+setInterval(()=>{const h=document.querySelector('.hw');if(h)h.classList.toggle('mcin',!!(G&&G.menu))},250);
+/* กลับมาหน้าเมนูใหม่: เริ่มจากมุมแรก */
+const _st21=start;start=function(){_st21();MS.i=0;MS.t0=0;MS.fading=0;MS.w0=null};
+
 start();
 </script></body></html>
